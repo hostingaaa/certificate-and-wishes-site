@@ -5,7 +5,7 @@
 <title>Мамама белек</title>
 <meta name="claude:search" content="An interactive gift reveal page in Kyrgyz, a New Year greeting for a mother. The visitor lights five candles, each with a short wish, then pulls the bow on a gift box to reveal a spa gift card that turns over to show all the wishes. Dusky rose window scene with snowy mountains, candles and falling petals. Also: digital gift card, greeting card, surprise page.">
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Yeseva+One&display=swap" rel="stylesheet">
 <script>
 /* ============ CHANGE THE WORDS HERE ============
@@ -31,7 +31,7 @@ const DETAILS = {
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color-scheme:dark;background:#6d1737;color:#fff3ea;font:500 18px/1.45 "Alegreya Sans",Candara,sans-serif;overflow:hidden;touch-action:manipulation}
-main{position:relative;height:100%;overflow:hidden}
+main{position:relative;height:100%;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #scene{position:absolute;left:0;bottom:0;width:100%;height:62%;overflow:visible}
 #words{position:absolute;inset:0 0 62%;display:grid;place-content:center;justify-items:center;text-align:center;padding:52px 36px 0;pointer-events:none}
 h1,#words p{margin:0;text-wrap:balance}
@@ -43,7 +43,7 @@ h1.wish{max-width:14em;font-size:clamp(25px,3.5vw,40px);line-height:1.22}
 button{font:700 17px/1.2 "Alegreya Sans",Candara,sans-serif;min-height:46px;padding:10px 20px;border-radius:24px;border:1.5px solid #ffdccf;background:#4d0d27;color:#fff3ea;cursor:pointer}
 button:hover{background:#8d2146}
 :focus-visible{outline:3px solid #ffc46b;outline-offset:3px}
-#sound{position:absolute;right:16px;top:14px;z-index:5;min-height:44px;font-size:15px;padding:8px 15px}
+#sound{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:5;min-height:44px;font-size:15px;padding:8px 15px}
 #petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 
 /* scene */
@@ -78,7 +78,7 @@ button:hover{background:#8d2146}
 @keyframes snow{from{transform:translateY(-60px)}to{transform:translateY(760px)}}
 
 /* card */
-#reveal{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:22px;padding:62px 16px 20px;overflow-y:auto;background:#4d0d27b8;animation:fade .8s both}
+#reveal{position:absolute;inset:0;z-index:3;display:grid;place-content:safe center center;justify-items:center;gap:20px;padding:calc(66px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:#4d0d27b8;animation:fade .8s both}
 #reveal[hidden]{display:none}
 #words{transition:opacity .5s}
 #app:has(.open) #words,#app:has(#reveal:not([hidden])) #beam{opacity:0}
@@ -102,7 +102,25 @@ ul{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:clamp(17px
 li{padding-left:28px;position:relative}
 li::before{content:"";position:absolute;left:3px;top:.2em;width:11px;height:17px;background:#c42f5b;border-radius:60% 60% 50% 50%/90% 90% 35% 35%}
 #acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-@media(max-width:600px){#words{bottom:54%;padding-inline:28px}h1.wish{font-size:min(6.1vw,25px)}#words p{font-size:16px}.face.f{grid-template-columns:1fr;grid-template-rows:210px auto}.face svg{height:210px}.steam{display:none}}
+/* phones, upright */
+@media(max-width:600px){
+#words{bottom:46%;padding:calc(64px + env(safe-area-inset-top,0px)) 32px 0}
+h1{font-size:clamp(29px,8.6vw,40px)}h1.wish{font-size:clamp(23px,6.9vw,31px)}#words p{font-size:clamp(17px,4.7vw,20px)}
+.face.f{grid-template-columns:1fr;grid-template-rows:auto 1fr}.face svg{height:clamp(120px,27vh,230px);min-height:0}.steam{display:none}
+.txt{padding:20px 22px 22px}.txt p{font-size:19px}ul{font-size:18px}.face.b{padding:22px 20px}
+#acts button{min-height:50px;font-size:18px;padding-inline:18px}}
+@media(max-width:600px) and (max-height:640px){.face svg{height:104px}.txt{gap:8px;padding:16px 20px 18px}#reveal{gap:14px}}
+@media(max-width:360px){#acts{gap:10px}#acts button{font-size:16px;padding-inline:12px}ul{gap:9px;font-size:17px}}
+/* small screens: the sound button steps aside for the card */
+@media(max-width:600px) and (max-height:700px),(max-height:500px){#app:has(#reveal:not([hidden])) #sound{display:none}#reveal{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
+/* phones, sideways: words on the left, scene on the right */
+@media(max-height:500px) and (orientation:landscape){
+#scene{left:44%;width:56%;height:92%}
+#words{inset:0 56% 0 0;padding:20px 12px 20px calc(20px + env(safe-area-inset-left,0px))}
+h1{font-size:clamp(25px,4.6vw,36px)}h1.wish{font-size:clamp(21px,3.3vw,27px)}#words p{font-size:17px}
+#reveal{padding-top:14px;padding-bottom:12px;gap:12px}#rise{width:min(600px,calc(100vw - 32px))}
+.face.f{grid-template-columns:36% 1fr}.txt,.face.b{padding:16px 22px}.txt{gap:7px}.face svg{min-height:0;height:100%;position:absolute;inset:0}.face.f{position:relative}.face svg{width:36%}.txt{grid-column:2}
+h2{font-size:30px}ul{gap:7px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -139,8 +157,8 @@ const range=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 
 /* ---- drawing ---- */
 const LAY={wide:{vb:'0 0 800 520',cx:400,ground:380,win:[70,730,-330],c:[[62,425,120,46],[152,462,82,46],[244,496,52,52],[588,482,100,50],[700,438,142,52]]},
-           tall:{vb:'0 0 500 620',cx:250,ground:400,win:[36,464,-440],c:[[48,440,130,46],[104,520,80,48],[250,590,54,58],[394,520,100,48],[452,440,146,46]]}};
-function candle([x,y,h,w],i){const t=y-h;return `<g class="candle${lit.has(i)?' lit':''}" data-i="${i}" role="button" tabindex="0" aria-label="${i+1}-шам">
+           tall:{vb:'0 0 500 620',cx:250,ground:400,win:[36,464,-440],c:[[48,440,130,46],[110,520,80,48],[250,590,54,58],[390,520,100,48],[452,440,146,46]]}};
+function candle([x,y,h,w],i){const t=y-h,hit=tall?76:90;return `<g class="candle${lit.has(i)?' lit':''}" data-i="${i}" role="button" tabindex="0" aria-label="${i+1}-шам">
 <circle class="glow" cx="${x}" cy="${t-24}" r="125" fill="url(#gl)" pointer-events="none"/>
 <ellipse cx="${x+10}" cy="${y}" rx="${w*.85}" ry="10" fill="#2f0717" opacity=".45"/>
 <ellipse cx="${x}" cy="${y-2}" rx="${w*.72}" ry="9" fill="#e7a24f"/><ellipse cx="${x}" cy="${y-5}" rx="${w*.66}" ry="7" fill="#ffd08a"/>
@@ -150,7 +168,7 @@ function candle([x,y,h,w],i){const t=y-h;return `<g class="candle${lit.has(i)?' 
 <path d="M${x} ${t+1}v-12" stroke="#3b0c1e" stroke-width="3" stroke-linecap="round"/>
 <circle class="hint" cx="${x}" cy="${t-13}" r="6" fill="none" stroke="#ffd9a6" stroke-width="2.5"/>
 <g class="flame"><path d="M${x} ${t-54}q19 27 12 39q-12 14-24 0q-7-13 12-39" fill="#ffae45"/><path d="M${x} ${t-36}q10 14 6 22q-6 7-12 0q-4-8 6-22" fill="#fff4cf"/></g>
-<rect class="ring" x="${x-Math.max(w,58)/2}" y="${t-60}" width="${Math.max(w,58)}" height="${h+70}" rx="14"/></g>`}
+<rect class="ring" x="${x-hit/2}" y="${t-60}" width="${hit}" height="${h+70}" rx="14"/></g>`}
 function draw(){
   const isTall=innerWidth/innerHeight<.9;if(isTall===tall)return;tall=isTall;
   const L=tall?LAY.tall:LAY.wide,[a,b,top]=L.win,r=(b-a)/2,g=L.ground,c=L.cx,y=g+50;
