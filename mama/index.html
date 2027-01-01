@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+<meta charset="utf-8">
+<title>Мамама белек</title>
+<meta name="claude:search" content="An interactive gift reveal page in Kyrgyz, a New Year greeting for a mother. The visitor lights five candles, each with a short wish, then pulls the bow on a gift box to reveal a spa gift card that turns over to show all the wishes. Dusky rose window scene with snowy mountains, candles and falling petals. Also: digital gift card, greeting card, surprise page.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Yeseva+One&display=swap" rel="stylesheet">
+<script>
+/* ============ CHANGE THE WORDS HERE ============
+   Leave "to" or "from" empty ("") and that line stays off the card. */
+const DETAILS = {
+  to: "Мамама",
+  from: "",
+  title: "Жаңы жылыңыз менен, Мама!",
+  start: "Сизди белек күтүп турат. Беш шамды жагып, тилектерди окуңуз.",
+  gift: "«Сюмбюль» Спа-центр",
+  giftNote: "Эс алып, жаныңыз жай тапсын. Бул күн Сизге гана арналат.",
+  wishes: [
+    "Үйүңүз дайыма жылуу, дасторконуңуз кенен, жаныңызда жакындарыңыз болсун.",
+    "Ден соолугуңуз чың болуп, ар бир таңды күч-кубат менен тосуп алыңыз.",
+    "Эң түйшүктүү күнү да шашпай чай ичкенге убакыт табылсын.",
+    "Бизге берген мээримиңиз өзүңүзгө эселеп кайтсын.",
+    "Жаңы жыл Сизге күткөнүңүздөн да көп кубаныч алып келсин."
+  ]
+};
+/* =============================================== */
+</script>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#6d1737;color:#fff3ea;font:500 18px/1.45 "Alegreya Sans",Candara,sans-serif;overflow:hidden;touch-action:manipulation}
+main{position:relative;height:100%;overflow:hidden}
+#scene{position:absolute;left:0;bottom:0;width:100%;height:62%;overflow:visible}
+#words{position:absolute;inset:0 0 62%;display:grid;place-content:center;justify-items:center;text-align:center;padding:52px 36px 0;pointer-events:none}
+h1,#words p{margin:0;text-wrap:balance}
+h1{font:400 clamp(29px,4.6vw,50px)/1.12 "Yeseva One",Georgia,serif;max-width:11em}
+h1.wish{max-width:14em;font-size:clamp(25px,3.5vw,40px);line-height:1.22}
+#words p{margin-top:12px;font-size:clamp(17px,2vw,20px);color:#ffdccf}
+.in{animation:in .7s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+button{font:700 17px/1.2 "Alegreya Sans",Candara,sans-serif;min-height:46px;padding:10px 20px;border-radius:24px;border:1.5px solid #ffdccf;background:#4d0d27;color:#fff3ea;cursor:pointer}
+button:hover{background:#8d2146}
+:focus-visible{outline:3px solid #ffc46b;outline-offset:3px}
+#sound{position:absolute;right:16px;top:14px;z-index:5;min-height:44px;font-size:15px;padding:8px 15px}
+#petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
+/* scene */
+.candle,#box{cursor:pointer}
+.candle:focus,#box:focus{outline:none}
+.candle:focus-visible .ring,#box:focus-visible .ring{stroke:#ffc46b}
+.ring{fill:transparent;stroke:transparent;stroke-width:3}
+.flame,.glow{opacity:0;transition:opacity .6s}
+.flame path{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.7s ease-in-out infinite alternate}
+.lit .flame,.lit .glow{opacity:1}
+.hint{animation:pulse 1.5s ease-in-out infinite alternate}
+.lit .hint{display:none}
+@keyframes fl{0%{transform:scale(1,.94) rotate(-2deg)}50%{transform:scale(.93,1.06) rotate(2deg)}100%{transform:scale(1.03,.98)}}
+@keyframes pulse{from{opacity:.25}to{opacity:.95}}
+#dark{transition:opacity 1s;pointer-events:none}
+#box .all{transform-box:fill-box;transform-origin:50% 100%}
+#box.nudge .all{animation:nudge .5s}
+#box.ready .all{animation:nudge 1s 3}
+@keyframes nudge{20%{transform:rotate(-2.2deg)}45%{transform:rotate(2deg)}70%{transform:rotate(-1.2deg)}}
+#lid{transition:transform 1.1s cubic-bezier(.3,.9,.4,1),opacity .5s .6s}
+.open #lid{transform:translate(150px,-330px) rotate(38deg);opacity:0}
+#bow{transition:transform .25s}
+#bow.drag{transition:none}
+.open #bow{transform:translateY(60px) scale(.5);opacity:0;transition:.4s}
+#beam{opacity:0;transition:opacity .7s .2s;pointer-events:none}
+.open #beam{opacity:1}
+#pull{opacity:0;animation:none}
+.ready #pull{opacity:1;animation:bob 1s ease-in-out infinite alternate}
+.open #pull{display:none}
+@keyframes bob{to{transform:translateY(9px)}}
+.flake{animation:snow linear infinite}
+@keyframes snow{from{transform:translateY(-60px)}to{transform:translateY(760px)}}
+
+/* card */
+#reveal{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:22px;padding:62px 16px 20px;overflow-y:auto;background:#4d0d27b8;animation:fade .8s both}
+#reveal[hidden]{display:none}
+#words{transition:opacity .5s}
+#app:has(.open) #words,#app:has(#reveal:not([hidden])) #beam{opacity:0}
+@keyframes fade{from{opacity:0}}
+#rise{perspective:1400px;width:min(720px,calc(100vw - 32px));animation:rise 1.2s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{transform:translateY(38vh) scale(.15)}}
+#card{display:grid;transform-style:preserve-3d;transition:transform .8s;cursor:pointer}
+#card.back{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff1e8;color:#4d0d27;border-radius:14px;overflow:hidden;box-shadow:0 18px 0 -8px #2f071780}
+.face.b{transform:rotateY(180deg);background:#f7c3b8;padding:clamp(20px,4vw,38px);display:grid;align-content:center}
+.face.f{display:grid;grid-template-columns:44% 1fr}
+.face svg{display:block;width:100%;height:100%;min-height:210px}
+.txt{padding:clamp(20px,4vw,38px);display:grid;align-content:center;gap:12px}
+.txt p{margin:0;font-size:18px}
+.txt .k{font-weight:700;color:#a8234f}
+h2{margin:0;font:400 clamp(33px,5vw,48px)/1.06 "Yeseva One",Georgia,serif;text-wrap:balance}
+dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-top:1.5px solid #e9a79d;padding-top:12px}
+dl:empty{display:none}
+dt{color:#8a3a54}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:clamp(17px,2.2vw,20px);line-height:1.32}
+li{padding-left:28px;position:relative}
+li::before{content:"";position:absolute;left:3px;top:.2em;width:11px;height:17px;background:#c42f5b;border-radius:60% 60% 50% 50%/90% 90% 35% 35%}
+#acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+@media(max-width:600px){#words{bottom:54%;padding-inline:28px}h1.wish{font-size:min(6.1vw,25px)}#words p{font-size:16px}.face.f{grid-template-columns:1fr;grid-template-rows:210px auto}.face svg{height:210px}.steam{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+  <svg id="scene" role="group" aria-label="Терезенин жанындагы шамдар жана белек"></svg>
+  <div id="words" aria-live="polite"><h1 id="head"></h1><p id="sub"></p></div>
+  <button id="sound" type="button" aria-pressed="true">Үн күйүк</button>
+  <section id="reveal" aria-label="Сиздин белегиңиз" hidden>
+    <div id="rise"><div id="card">
+      <div class="face f">
+        <svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="w" x2="0" y2="1"><stop stop-color="#f59a86"/><stop offset="1" stop-color="#f8cbb9"/></linearGradient><linearGradient id="st" x2="1" y2="1"><stop stop-color="#8d4a5f"/><stop offset="1" stop-color="#4d1a30"/></linearGradient></defs>
+          <path fill="url(#w)" d="M0 0h320v400H0z"/><circle cx="160" cy="165" r="104" fill="#ffe3cf"/>
+          <path d="M0 268q80-16 160 0t160 0v132H0z" fill="#c42f5b"/><path d="M0 304q80-16 160 0t160 0v96H0z" fill="#9c1f48"/><path d="M0 350q80-14 160 0t160 0v50H0z" fill="#741536"/>
+          <g class="steam" fill="none" stroke="#fff8f0" stroke-width="5" stroke-linecap="round"><path d="M132 120q-14-16 0-31t0-31"/><path d="M162 108q-14-16 0-31t0-31"/><path d="M192 120q-14-16 0-31t0-31"/></g>
+          <ellipse cx="160" cy="262" rx="82" ry="29" fill="url(#st)"/><ellipse cx="164" cy="216" rx="61" ry="24" fill="url(#st)"/><ellipse cx="158" cy="177" rx="42" ry="19" fill="url(#st)"/>
+          <g fill="none" stroke="#d79aa4" stroke-width="3" stroke-linecap="round"><path d="M98 250q18-14 50-15"/><path d="M118 207q14-10 36-11"/><path d="M128 170q10-7 24-8"/></g>
+          <g transform="translate(232 282)"><g fill="#ffd9d0"><path id="pt" d="M0 0q-22-20 0-46q22 26 0 46"/><use href="#pt" transform="rotate(72)"/><use href="#pt" transform="rotate(144)"/><use href="#pt" transform="rotate(216)"/><use href="#pt" transform="rotate(288)"/></g><g fill="#fff6ef"><use href="#pt" transform="rotate(36) scale(.6)"/><use href="#pt" transform="rotate(108) scale(.6)"/><use href="#pt" transform="rotate(180) scale(.6)"/><use href="#pt" transform="rotate(252) scale(.6)"/><use href="#pt" transform="rotate(324) scale(.6)"/></g><circle r="8" fill="#ffb35c"/></g>
+        </svg>
+        <div class="txt"><p class="k">Жаңы жылыңыз куттуу болсун!</p><h2 id="gift"></h2><p id="note"></p><dl id="names"></dl></div>
+      </div>
+      <div class="face b"><ul id="list"></ul></div>
+    </div></div>
+    <div id="acts"><button id="turn" type="button">Тилектерди окуу</button><button id="again" type="button">Кайра баштоо</button></div>
+  </section>
+  <canvas id="petals" aria-hidden="true"></canvas>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),D=DETAILS,app=$('app'),svg=$('scene'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lit=new Set();let opened=false,tall=null,timer=0;
+const range=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+
+/* ---- drawing ---- */
+const LAY={wide:{vb:'0 0 800 520',cx:400,ground:380,win:[70,730,-330],c:[[62,425,120,46],[152,462,82,46],[244,496,52,52],[588,482,100,50],[700,438,142,52]]},
+           tall:{vb:'0 0 500 620',cx:250,ground:400,win:[36,464,-440],c:[[48,440,130,46],[104,520,80,48],[250,590,54,58],[394,520,100,48],[452,440,146,46]]}};
+function candle([x,y,h,w],i){const t=y-h;return `<g class="candle${lit.has(i)?' lit':''}" data-i="${i}" role="button" tabindex="0" aria-label="${i+1}-шам">
+<circle class="glow" cx="${x}" cy="${t-24}" r="125" fill="url(#gl)" pointer-events="none"/>
+<ellipse cx="${x+10}" cy="${y}" rx="${w*.85}" ry="10" fill="#2f0717" opacity=".45"/>
+<ellipse cx="${x}" cy="${y-2}" rx="${w*.72}" ry="9" fill="#e7a24f"/><ellipse cx="${x}" cy="${y-5}" rx="${w*.66}" ry="7" fill="#ffd08a"/>
+<path d="M${x-w/2} ${t}V${y-8}a${w/2} 7 0 0 0 ${w} 0V${t}z" fill="url(#wax)"/>
+<ellipse cx="${x}" cy="${t}" rx="${w/2}" ry="7" fill="#fff6ee"/><ellipse cx="${x}" cy="${t+1}" rx="${w/3}" ry="4" fill="#f7cdbd"/>
+<path d="M${x-w/2} ${t+2}v${h*.3}q5 9 9 0v-${h*.16}q4-6 7 0z" fill="#fff6ee"/>
+<path d="M${x} ${t+1}v-12" stroke="#3b0c1e" stroke-width="3" stroke-linecap="round"/>
+<circle class="hint" cx="${x}" cy="${t-13}" r="6" fill="none" stroke="#ffd9a6" stroke-width="2.5"/>
+<g class="flame"><path d="M${x} ${t-54}q19 27 12 39q-12 14-24 0q-7-13 12-39" fill="#ffae45"/><path d="M${x} ${t-36}q10 14 6 22q-6 7-12 0q-4-8 6-22" fill="#fff4cf"/></g>
+<rect class="ring" x="${x-Math.max(w,58)/2}" y="${t-60}" width="${Math.max(w,58)}" height="${h+70}" rx="14"/></g>`}
+function draw(){
+  const isTall=innerWidth/innerHeight<.9;if(isTall===tall)return;tall=isTall;
+  const L=tall?LAY.tall:LAY.wide,[a,b,top]=L.win,r=(b-a)/2,g=L.ground,c=L.cx,y=g+50;
+  const arch=`M${a} ${g}V${top+r*.7}A${r} ${r*.7} 0 0 1 ${b} ${top+r*.7}V${g}z`;
+  svg.setAttribute('viewBox',L.vb);svg.setAttribute('preserveAspectRatio','xMidYMax meet');
+  svg.innerHTML=`<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3f0c2b"/><stop offset=".45" stop-color="#9a2a55"/><stop offset=".85" stop-color="#f28a78"/><stop offset="1" stop-color="#ffc09a"/></linearGradient>
+<linearGradient id="wax"><stop stop-color="#fff1e6"/><stop offset=".55" stop-color="#fbd9ca"/><stop offset="1" stop-color="#d99a98"/></linearGradient>
+<linearGradient id="bx"><stop stop-color="#ffdcd0"/><stop offset="1" stop-color="#f0a79d"/></linearGradient>
+<linearGradient id="rb"><stop stop-color="#dd3b66"/><stop offset="1" stop-color="#a81d48"/></linearGradient>
+<linearGradient id="tb" x2="0" y2="1"><stop stop-color="#8f1f45"/><stop offset="1" stop-color="#4d0d27"/></linearGradient>
+<linearGradient id="bm" x2="0" y1="1" y2="0"><stop stop-color="#ffe7b8" stop-opacity=".95"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></linearGradient>
+<radialGradient id="gl"><stop stop-color="#ffcf87" stop-opacity=".6"/><stop offset=".4" stop-color="#ff9f6b" stop-opacity=".22"/><stop offset="1" stop-color="#ff9f6b" stop-opacity="0"/></radialGradient>
+<clipPath id="wc"><path d="${arch}"/></clipPath></defs>
+<path d="${arch}" fill="none" stroke="#4d0d27" stroke-width="34"/><path d="${arch}" fill="none" stroke="#a93a5f" stroke-width="18"/>
+<g clip-path="url(#wc)"><rect x="${a}" y="${top}" width="${b-a}" height="${g-top}" fill="url(#sky)"/>
+<circle cx="${b-r*.42}" cy="${g-205}" r="34" fill="#ffe9d2"/>
+<path d="M${a} ${g-105}l${r*.3}-62 ${r*.16} 34 ${r*.3}-88 ${r*.24} 72 ${r*.2}-38 ${r*.32} 74 ${r*.22}-44 ${r*.3} 60V${g}H${a}z" fill="#d9697a"/>
+<path d="M${a+r*.76} ${g-221}l${r*.24} 72-${r*.1}-14-${r*.08} 16-${r*.1}-22-${r*.1} 12zM${a+r*.3} ${g-167}l${r*.13} 28-${r*.1}-7-${r*.14} 12z" fill="#ffe0d2"/>
+<path d="M${a} ${g-52}q${r*.5}-62 ${r}-14t${r}-22V${g}H${a}z" fill="#a93358"/>
+<path d="M${a} ${g-18}q${r*.6}-38 ${r*1.1}-8t${r*.9}-14V${g}H${a}z" fill="#7d1c40"/>
+<g fill="#fff3ea">${range(calm?24:30,i=>`<circle class="flake" cx="${a+(i*97.3)%(b-a)}" cy="${calm?top+(i*61)%(g-top):top}" r="${1.6+i%3}" opacity="${.5+i%3*.2}" style="animation-duration:${11+i*7%9}s;animation-delay:-${i*3.7%19}s"/>`)}</g></g>
+<rect x="-3000" y="${g}" width="7000" height="900" fill="url(#tb)"/><rect x="-3000" y="${g}" width="7000" height="5" fill="#c9466c"/>
+<rect id="dark" x="-3000" y="-2000" width="7000" height="4000" fill="#2a0618"/>
+<g id="box" role="button" tabindex="0" aria-label="Белек кутусу">
+<ellipse cx="${c+14}" cy="${y}" rx="140" ry="15" fill="#2f0717" opacity=".5"/>
+<path id="beam" d="M${c-95} ${y-145}L${c-330} ${y-900}H${c+330}L${c+95} ${y-145}z" fill="url(#bm)"/>
+<g class="all"><path d="M${c-110} ${y-150}h220v142q0 8-8 8h-204q-8 0-8-8z" fill="url(#bx)"/><path d="M${c-110} ${y-150}h220v22h-220z" fill="#b9606a" opacity=".55"/>
+<path d="M${c-19} ${y-150}h38v150h-38z" fill="url(#rb)"/>
+<g id="lid"><rect x="${c-122}" y="${y-184}" width="244" height="44" rx="5" fill="url(#bx)"/><rect x="${c-122}" y="${y-184}" width="244" height="6" rx="3" fill="#fff1e8"/><path d="M${c-19} ${y-184}h38v44h-38z" fill="url(#rb)"/></g>
+<g id="bow"><g transform="translate(${c} ${y-186})"><path d="M-4-6q-46 26-58 62l20-8 10 18q14-40 34-66zM4-6q46 26 58 62l-20-8-10 18q-14-40-34-66z" fill="#a81d48"/>
+<path d="M0-8C-30-64-92-70-92-34S-34 12 0-8C30-64 92-70 92-34S34 12 0-8" fill="#dd3b66"/><path d="M-8-12C-32-44-70-50-70-32S-30-4-8-12M8-12C32-44 70-50 70-32S30-4 8-12" fill="#8d1539"/>
+<path d="M-84-44q10-16 36-9M84-44q-10-16-36-9" fill="none" stroke="#ff9db0" stroke-width="4" stroke-linecap="round"/><rect x="-17" y="-25" width="34" height="32" rx="10" fill="#ee5a80"/></g></g>
+<g id="pull" fill="none" stroke="#fff3ea" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M${c} ${y-92}v44m-15-15l15 15 15-15"/></g></g>
+<rect class="ring" x="${c-130}" y="${y-252}" width="260" height="262" rx="16"/></g>
+${L.c.map(candle).join('')}`;
+  light();
+}
+function light(){$('dark').style.opacity=.52*(1-lit.size/5);$('box').classList.toggle('ready',lit.size===5&&!opened);svg.querySelectorAll('.candle').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('lit',lit.has(i));e.setAttribute('aria-label',(i+1)+(lit.has(i)?'-шам күйүп турат. Тилегин окуу':'-шамды жагуу'))});$('box').setAttribute('aria-label',lit.size===5?'Белекти ачуу':'Белек кутусу')}
+
+/* ---- words ---- */
+function say(h,s,wish){const H=$('head'),S=$('sub');H.textContent=h;S.textContent=s;H.className=wish?'wish':'';for(const e of[H,S]){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
+function greet(){say(D.title,D.start)}
+const left=()=>{const n=5-lit.size;return n?'Дагы '+(n===1?'бир':n)+' шам калды':'Баары жанды. Эми бантты тартыңыз.'};
+
+/* ---- sound ---- */
+let ac,on=true;const N=[392,440,523.25,587.33,659.25];
+function note(f,d=0,v=.09){if(!on)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()?.catch(()=>{});const t=ac.currentTime+d;for(const[m,k]of[[1,1],[2.01,.3]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+2)}}catch{}}
+$('sound').onclick=()=>{on=!on;$('sound').textContent=on?'Үн күйүк':'Үн өчүк';$('sound').setAttribute('aria-pressed',on);note(523.25)};
+
+/* ---- petals ---- */
+const cv=$('petals'),cx=cv.getContext('2d'),P=[],COL=['#ffb9b0','#ff8fa0','#ffe3d6','#dd3b66','#ffc46b'];let raf=0;
+function burst(x,y,n,pow){if(calm)return;for(let i=0;i<n&&P.length<220;i++){const a=-Math.PI/2+(Math.random()-.5)*2.4,s=pow*(.35+Math.random());P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:6+Math.random()*8,a:Math.random()*6,w:(Math.random()-.5)*.12,c:COL[i%5]})}if(!raf)raf=requestAnimationFrame(tick)}
+let last=0;
+function tick(t){const k=Math.min(2.5,last?(t-last)/16.7:1);last=t;cx.clearRect(0,0,innerWidth,innerHeight);
+  for(let i=P.length;i--;){const p=P[i];p.vy=Math.min(p.vy+.16*k,2.3);p.vx*=Math.pow(.985,k);p.x+=(p.vx+Math.sin(p.a)*.7)*k;p.y+=p.vy*k;p.a+=p.w*k;if(p.y>innerHeight+20){P.splice(i,1);continue}
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.scale(1,.55+.4*Math.sin(p.a*2));cx.fillStyle=p.c;cx.beginPath();cx.moveTo(0,-p.r);cx.quadraticCurveTo(p.r,0,0,p.r);cx.quadraticCurveTo(-p.r,0,0,-p.r);cx.fill();cx.restore()}
+  raf=P.length?requestAnimationFrame(tick):(last=0)}
+function size(){const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);draw()}
+
+/* ---- actions ---- */
+function touchCandle(i,el){const fresh=!lit.has(i);lit.add(i);light();note(N[i]);say(D.wishes[i],left(),true);
+  if(fresh){const b=el.getBoundingClientRect();burst(b.left+b.width/2,b.top+10,7,4);if(lit.size===5)N.forEach((f,j)=>note(f,.5+j*.12,.05))}}
+function touchBox(){if(opened)return;const b=$('box');
+  if(lit.size<5){b.classList.remove('nudge');void b.getBoundingClientRect();b.classList.add('nudge');say('Бир аз калды',left());return}
+  opened=true;b.classList.remove('ready');b.classList.add('open');const r=b.querySelector('.ring').getBoundingClientRect();
+  burst(r.left+r.width/2,r.top+r.height*.4,110,15);[261.63,329.63,392,523.25,659.25,783.99].forEach((f,j)=>note(f,j*.09,.07));
+  timer=setTimeout(()=>{$('reveal').hidden=false;$('turn').focus({preventScroll:true})},calm?0:1000)}
+function flip(){const k=$('card').classList.toggle('back');face(k)}
+function face(k){$('turn').textContent=k?'Белекти көрүү':'Тилектерди окуу';$('card').querySelector('.f').inert=k;$('card').querySelector('.b').inert=!k;note(k?587.33:440)}
+
+svg.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.candle');e.preventDefault();c?touchCandle(+c.dataset.i,c):e.target.closest('#box')&&touchBox()});
+svg.addEventListener('click',e=>{const c=e.target.closest('.candle');if(c)touchCandle(+c.dataset.i,c);else if(e.target.closest('#box'))touchBox()});
+/* pulling the bow: it follows the finger, and opens once pulled far enough */
+let d0=null;
+svg.addEventListener('pointerdown',e=>{if(lit.size===5&&!opened&&e.target.closest('#box')){d0=[e.clientX,e.clientY];$('bow').classList.add('drag')}});
+addEventListener('pointermove',e=>{if(!d0)return;const k=svg.getScreenCTM().a,x=(e.clientX-d0[0])/k,y=(e.clientY-d0[1])/k,l=Math.hypot(x,y);$('bow').style.transform=`translate(${x*.7}px,${y*.7}px)`;if(l>75){drop();touchBox()}});
+function drop(){d0=null;const b=$('bow');b.classList.remove('drag');b.style.transform=''}
+addEventListener('pointerup',()=>d0&&drop());addEventListener('pointercancel',()=>d0&&drop());
+svg.style.touchAction='none';
+$('turn').onclick=flip;$('card').onclick=flip;
+$('reveal').addEventListener('click',e=>{if(e.target===$('reveal'))burst(e.clientX,e.clientY,14,7)});
+$('again').onclick=()=>{clearTimeout(timer);opened=false;lit.clear();$('reveal').hidden=true;$('card').classList.remove('back');$('turn').textContent='Тилектерди окуу';$('box').classList.remove('open','nudge');light();greet();svg.querySelector('.candle').focus({preventScroll:true})};
+
+$('gift').textContent=D.gift;$('note').textContent=D.giftNote;
+for(const w of D.wishes){const li=document.createElement('li');li.textContent=w;$('list').append(li)}
+for(const[k,v]of[['Кимге',D.to],['Кимден',D.from]])if(v){const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=k;d.textContent=v;$('names').append(t,d)}
+$('card').querySelector('.b').inert=true;
+addEventListener('resize',size);size();greet();
+}
+</script>
+</body>
+</html>
